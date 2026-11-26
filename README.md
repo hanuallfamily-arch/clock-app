@@ -8,15 +8,17 @@ A simple, kid-friendly web app for teaching a child how to read a clock.
 - **Analog clock** with big, clearly visible numbers 1–12 and minute tick marks
 - **Broad hour and minute hands in two distinct colors** (blue = hours, orange = minutes), with labels on the hands
 - **Digital clock** color-coded to match the hands, so the child can connect the two
-- Blinking colon and a smooth-moving second hand
+- Blinking colon and a moving second hand
 - Fully responsive — works on phones, tablets, and desktops
 
-## Run it
+## One file, no setup
 
-No build step or dependencies. Just open `index.html` in any browser, or serve it:
+Everything (styles + script) is inside `index.html`. Open it in any browser — double-clicking the file is enough. If you see the clock but the time shows `--:--`, JavaScript is blocked in that viewer; open the file in Chrome, Safari, or Edge instead.
 
-```bash
-python3 -m http.server 8000
-```
+## Host it online (optional)
 
-then visit http://localhost:8000.
+To get a link that works on a phone or tablet, enable GitHub Pages:
+
+**Settings → Pages → Source: "Deploy from a branch" → Branch: `main` / `/ (root)` → Save**
+
+The app then lives at `https://<your-username>.github.io/clock-app/`.
