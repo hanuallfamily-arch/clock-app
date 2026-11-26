@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn to Tell Time — Brussels Clock</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <h1 class="title">What time is it in Brussels?</h1>
+
+    <div class="clocks">
+      <section class="analog-wrap">
+        <div class="analog" id="analog">
+          <div class="numbers" id="numbers"></div>
+          <div class="minute-marks" id="minute-marks"></div>
+          <div class="hand hour-hand" id="hour-hand"><span class="hand-label">HOUR</span></div>
+          <div class="hand minute-hand" id="minute-hand"><span class="hand-label">MIN</span></div>
+          <div class="hand second-hand" id="second-hand"></div>
+          <div class="center-dot"></div>
+        </div>
+      </section>
+
+      <section class="digital-wrap">
+        <div class="digital">
+          <span class="digital-hours" id="digital-hours">--</span>
+          <span class="digital-colon">:</span>
+          <span class="digital-minutes" id="digital-minutes">--</span>
+        </div>
+        <div class="digital-legend">
+          <span class="legend legend-hour">blue = hours</span>
+          <span class="legend legend-minute">orange = minutes</span>
+        </div>
+        <div class="date" id="date"></div>
+      </section>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
