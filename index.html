@@ -139,6 +139,56 @@
       text-align: center;
     }
 
+    .play-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      min-width: 180px;
+      min-height: 84px;
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 999px;
+      background: #16a34a;
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.6rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #14532d, 0 14px 24px rgba(20, 83, 45, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .play-btn:active {
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 #14532d, 0 6px 12px rgba(20, 83, 45, 0.35);
+    }
+
+    .play-btn[disabled] {
+      background: #86efac;
+      box-shadow: 0 8px 0 #4ade80;
+      cursor: default;
+    }
+
+    .play-icon {
+      width: 0;
+      height: 0;
+      border-left: 22px solid #fff;
+      border-top: 14px solid transparent;
+      border-bottom: 14px solid transparent;
+    }
+
+    .speech-note {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #b91c1c;
+      text-align: center;
+      min-height: 1.2em;
+    }
+
     noscript p {
       margin-top: 0.5rem;
       font-weight: 700;
@@ -276,6 +326,11 @@
         <noscript><p>JavaScript is blocked here — open this file in Chrome, Safari or Edge to see the live time.</p></noscript>
       </section>
     </div>
+    <button id="play-btn" class="play-btn" type="button">
+      <span class="play-icon" aria-hidden="true"></span>
+      <span id="play-label">Play</span>
+    </button>
+    <p class="speech-note" id="speech-note"></p>
   </main>
 
   <script>
@@ -288,6 +343,26 @@
       var digitalHours = document.getElementById("digital-hours");
       var digitalMinutes = document.getElementById("digital-minutes");
       var dateEl = document.getElementById("date");
+      var playBtn = document.getElementById("play-btn");
+      var playLabel = document.getElementById("play-label");
+      var speechNote = document.getElementById("speech-note");
+
+      var voices = [];
+
+      function loadVoices() {
+        voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      }
+
+      function pickVoice() {
+        var preferred = voices.filter(function (v) {
+          return /en[-_]GB/i.test(v.lang);
+        });
+        if (preferred.length) return preferred[0];
+        var anyEnglish = voices.filter(function (v) {
+          return /^en/i.test(v.lang);
+        });
+        return anyEnglish.length ? anyEnglish[0] : null;
+      }
 
       var timeFormatter = new Intl.DateTimeFormat("en-GB", {
         timeZone: TIMEZONE,
@@ -331,6 +406,48 @@
         minuteHand.setAttribute("transform", "rotate(" + (t.minutes * 6 + t.seconds * 0.1) + " 100 100)");
         secondHand.setAttribute("transform", "rotate(" + (t.seconds * 6) + " 100 100)");
       }
+
+      function speakTime() {
+        if (!window.speechSynthesis) {
+          speechNote.textContent = "Sorry, this browser cannot speak — try Chrome, Safari or Edge.";
+          return;
+        }
+        var t = getBrusselsParts(new Date());
+        var displayHour = t.hours % 12 === 0 ? 12 : t.hours % 12;
+        var phrase =
+          "Hello Jo Guhan, the time is " + displayHour + " o'clock and " +
+          t.minutes + " minutes.";
+
+        speechSynthesis.cancel();
+        var utterance = new SpeechSynthesisUtterance(phrase);
+        utterance.lang = "en-GB";
+        utterance.rate = 0.7;
+        utterance.pitch = 1.1;
+        var voice = pickVoice();
+        if (voice) utterance.voice = voice;
+
+        utterance.onstart = function () {
+          playBtn.disabled = true;
+          playLabel.textContent = "Speaking…";
+        };
+        utterance.onend = function () {
+          playBtn.disabled = false;
+          playLabel.textContent = "Play";
+        };
+        utterance.onerror = function () {
+          playBtn.disabled = false;
+          playLabel.textContent = "Play";
+          speechNote.textContent = "Hmm, speaking did not work. Tap Play again.";
+        };
+
+        speechSynthesis.speak(utterance);
+      }
+
+      if (window.speechSynthesis) {
+        loadVoices();
+        speechSynthesis.onvoiceschanged = loadVoices;
+      }
+      playBtn.addEventListener("click", speakTime);
 
       updateClock();
       setInterval(updateClock, 1000);
