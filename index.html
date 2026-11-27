@@ -529,7 +529,8 @@
           return;
         }
         var t = getBrusselsParts(new Date());
-        var phrase = "Hallo Jo Guhan, het is nu " + t.hours + " uur";
+        var spokenHour = t.hours % 12 === 0 ? 12 : t.hours % 12;
+        var phrase = "Hallo Jo Guhan, het is nu " + spokenHour + " uur";
         if (t.minutes === 1) {
           phrase += " en 1 minuut.";
         } else if (t.minutes > 1) {
