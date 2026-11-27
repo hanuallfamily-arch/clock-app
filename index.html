@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Learn to Tell Time — Brussels Clock</title>
+  <title>Leer de klok — Brussel</title>
   <style>
     :root {
       --bg-top: #fef3c7;
@@ -139,6 +139,62 @@
       text-align: center;
     }
 
+    .week {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .day-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      min-width: 92px;
+      padding: 0.8rem 0.7rem;
+      border-radius: 1.1rem;
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .day-pill .emoji {
+      font-size: 2.6rem;
+      line-height: 1.1;
+      min-height: 2.9rem;
+    }
+
+    .day-pill .day-name {
+      font-size: 1.05rem;
+    }
+
+    .day-pill .activity-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #a16207;
+      text-align: center;
+    }
+
+    .day-pill.today {
+      background: #dbeafe;
+      color: var(--hour-color);
+      box-shadow: 0 0 0 4px var(--hour-color);
+    }
+
+    .day-pill.has-activity {
+      background: #fef9c3;
+      color: #854d0e;
+    }
+
+    .day-pill.today.has-activity {
+      background: #fef08a;
+      box-shadow: 0 0 0 4px var(--minute-color);
+      color: #92400e;
+    }
+
     .play-btn {
       display: flex;
       align-items: center;
@@ -206,16 +262,25 @@
       .title {
         font-size: 1.4rem;
       }
+
+      .day-pill {
+        min-width: 76px;
+      }
+
+      .day-pill .emoji {
+        font-size: 2.2rem;
+        min-height: 2.5rem;
+      }
     }
   </style>
 </head>
 <body>
   <main class="app">
-    <h1 class="title">What time is it in Brussels?</h1>
+    <h1 class="title">Hoe laat is het in Brussel?</h1>
 
     <div class="clocks">
       <section>
-        <svg class="analog" viewBox="0 0 200 200" role="img" aria-label="Analog clock showing Brussels time">
+        <svg class="analog" viewBox="0 0 200 200" role="img" aria-label="Analoge klok met Brusselse tijd">
           <circle cx="100" cy="100" r="96" fill="#fdfdfd" stroke="#334155" stroke-width="6" />
 
           <g stroke="#cbd5e1" stroke-width="2">
@@ -301,7 +366,7 @@
 
           <g id="hour-hand" transform="rotate(304.5 100 100)">
             <line x1="100" y1="100" x2="100" y2="54" stroke="#2563eb" stroke-width="11" stroke-linecap="round" />
-            <text class="hand-label" x="100" y="62" text-anchor="middle" dominant-baseline="central">HOUR</text>
+            <text class="hand-label" x="100" y="62" text-anchor="middle" dominant-baseline="central">UUR</text>
           </g>
           <g id="minute-hand" transform="rotate(54 100 100)">
             <line x1="100" y1="100" x2="100" y2="36" stroke="#f97316" stroke-width="8" stroke-linecap="round" />
@@ -319,17 +384,19 @@
           <span class="digital-minutes" id="digital-minutes">--</span>
         </div>
         <div class="digital-legend">
-          <span class="legend legend-hour">blue = hours</span>
-          <span class="legend legend-minute">orange = minutes</span>
+          <span class="legend legend-hour">blauw = uren</span>
+          <span class="legend legend-minute">oranje = minuten</span>
         </div>
         <div class="date" id="date"></div>
-        <noscript><p>JavaScript is blocked here — open this file in Chrome, Safari or Edge to see the live time.</p></noscript>
+        <noscript><p>JavaScript is hier geblokkeerd — open dit bestand in Chrome, Safari of Edge om de live tijd te zien.</p></noscript>
       </section>
     </div>
+
     <button id="play-btn" class="play-btn" type="button">
       <span class="play-icon" aria-hidden="true"></span>
-      <span id="play-label">Play</span>
+      <span id="play-label">Luister</span>
     </button>
+    <div class="week" id="week"></div>
     <p class="speech-note" id="speech-note"></p>
   </main>
 
@@ -343,26 +410,25 @@
       var digitalHours = document.getElementById("digital-hours");
       var digitalMinutes = document.getElementById("digital-minutes");
       var dateEl = document.getElementById("date");
+      var weekEl = document.getElementById("week");
       var playBtn = document.getElementById("play-btn");
       var playLabel = document.getElementById("play-label");
       var speechNote = document.getElementById("speech-note");
 
       var voices = [];
 
-      function loadVoices() {
-        voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-      }
+      var weekdayFormatter = new Intl.DateTimeFormat("nl-BE", {
+        timeZone: TIMEZONE,
+        weekday: "short",
+      });
 
-      function pickVoice() {
-        var preferred = voices.filter(function (v) {
-          return /en[-_]GB/i.test(v.lang);
-        });
-        if (preferred.length) return preferred[0];
-        var anyEnglish = voices.filter(function (v) {
-          return /^en/i.test(v.lang);
-        });
-        return anyEnglish.length ? anyEnglish[0] : null;
-      }
+      var dateFormatter = new Intl.DateTimeFormat("nl-BE", {
+        timeZone: TIMEZONE,
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
 
       var timeFormatter = new Intl.DateTimeFormat("en-GB", {
         timeZone: TIMEZONE,
@@ -372,13 +438,62 @@
         hour12: false,
       });
 
-      var dateFormatter = new Intl.DateTimeFormat("en-GB", {
-        timeZone: TIMEZONE,
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      });
+      var DAY_CODES = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+      var DAY_NAMES = {
+        ma: "maandag",
+        di: "dinsdag",
+        wo: "woensdag",
+        do: "donderdag",
+        vr: "vrijdag",
+        za: "zaterdag",
+        zo: "zondag",
+      };
+      var ACTIVITIES = {
+        wo: { emoji: "\uD83E\uDD38", name: "Gymnastiek" },
+        vr: { emoji: "\uD83E\uDDBB", name: "Taekwondo" },
+        za: { emoji: "\uD83C\uDFCA", name: "Zwemmen" },
+      };
+
+      function loadVoices() {
+        voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      }
+
+      function pickVoice() {
+        var preferred = voices.filter(function (v) {
+          return /^nl/i.test(v.lang);
+        });
+        return preferred.length ? preferred[0] : null;
+      }
+
+      function buildWeek(todayCode) {
+        weekEl.textContent = "";
+        DAY_CODES.forEach(function (code) {
+          var activity = ACTIVITIES[code];
+          var pill = document.createElement("div");
+          pill.className = "day-pill" + (activity ? " has-activity" : "") +
+            (code === todayCode ? " today" : "");
+
+          var emoji = document.createElement("span");
+          emoji.className = "emoji";
+          emoji.textContent = activity ? activity.emoji : "";
+
+          var dayName = document.createElement("span");
+          dayName.className = "day-name";
+          dayName.textContent = DAY_NAMES[code];
+
+          pill.appendChild(emoji);
+          pill.appendChild(dayName);
+
+          if (activity) {
+            var activityName = document.createElement("span");
+            activityName.className = "activity-name";
+            activityName.textContent = activity.name;
+            pill.appendChild(activityName);
+          }
+
+          weekEl.appendChild(pill);
+        });
+      }
 
       function getBrusselsParts(now) {
         var parts = {};
@@ -401,6 +516,7 @@
         digitalMinutes.textContent = String(t.minutes).padStart(2, "0");
 
         dateEl.textContent = dateFormatter.format(now);
+        buildWeek(String(weekdayFormatter.format(now)).replace(".", "").toLowerCase());
 
         hourHand.setAttribute("transform", "rotate(" + ((t.hours % 12) * 30 + t.minutes * 0.5) + " 100 100)");
         minuteHand.setAttribute("transform", "rotate(" + (t.minutes * 6 + t.seconds * 0.1) + " 100 100)");
@@ -409,18 +525,22 @@
 
       function speakTime() {
         if (!window.speechSynthesis) {
-          speechNote.textContent = "Sorry, this browser cannot speak — try Chrome, Safari or Edge.";
+          speechNote.textContent = "Sorry, deze browser kan niet praten — probeer Chrome, Safari of Edge.";
           return;
         }
         var t = getBrusselsParts(new Date());
-        var displayHour = t.hours % 12 === 0 ? 12 : t.hours % 12;
-        var phrase =
-          "Hello Jo Guhan, the time is " + displayHour + " o'clock and " +
-          t.minutes + " minutes.";
+        var phrase = "Hallo Jo Guhan, het is nu " + t.hours + " uur";
+        if (t.minutes === 1) {
+          phrase += " en 1 minuut.";
+        } else if (t.minutes > 1) {
+          phrase += " en " + t.minutes + " minuten.";
+        } else {
+          phrase += ".";
+        }
 
         speechSynthesis.cancel();
         var utterance = new SpeechSynthesisUtterance(phrase);
-        utterance.lang = "en-GB";
+        utterance.lang = "nl-NL";
         utterance.rate = 0.7;
         utterance.pitch = 1.1;
         var voice = pickVoice();
@@ -428,16 +548,16 @@
 
         utterance.onstart = function () {
           playBtn.disabled = true;
-          playLabel.textContent = "Speaking…";
+          playLabel.textContent = "Zeg het\u2026";
         };
         utterance.onend = function () {
           playBtn.disabled = false;
-          playLabel.textContent = "Play";
+          playLabel.textContent = "Luister";
         };
         utterance.onerror = function () {
           playBtn.disabled = false;
-          playLabel.textContent = "Play";
-          speechNote.textContent = "Hmm, speaking did not work. Tap Play again.";
+          playLabel.textContent = "Luister";
+          speechNote.textContent = "Oeps, praten lukte niet. Tik nog eens op Luister.";
         };
 
         speechSynthesis.speak(utterance);
