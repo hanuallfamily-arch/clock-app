@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leer de klok — Brussel</title>
+  <style>
+    :root {
+      --bg-top: #fef3c7;
+      --bg-bottom: #bfdbfe;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --hour-color: #2563eb;
+      --minute-color: #f97316;
+      --second-color: #94a3b8;
+      --face: #fdfdfd;
+      --face-border: #334155;
+      --green: #16a34a;
+      --purple: #7c3aed;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, var(--bg-top), var(--bg-bottom));
+      font-family: "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      padding: 1rem;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .title { font-size: 1.8rem; text-align: center; color: #1d4ed8; }
+
+    .tabs { display: flex; gap: 0.6rem; }
+
+    .tab {
+      padding: 0.7rem 1.4rem;
+      border: none;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tab.active { background: var(--hour-color); color: #fff; }
+
+    .view { display: none; width: 100%; flex-direction: column; align-items: center; gap: 1.25rem; }
+    .view.active { display: flex; }
+
+    /* ---------- Live clock view ---------- */
+    .clocks {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+      background: var(--card);
+      border-radius: 1.75rem;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 18px 45px rgba(30, 41, 59, 0.18);
+    }
+
+    .analog { width: min(320px, 78vw); height: auto; display: block; }
+
+    .hand-label {
+      font-size: 8px;
+      font-weight: 800;
+      fill: #fff;
+      letter-spacing: 0.05em;
+    }
+
+    .digital-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
+
+    .digital {
+      display: flex;
+      align-items: baseline;
+      font-size: clamp(3.5rem, 12vw, 5.5rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .digital-hours { color: var(--hour-color); }
+    .digital-colon { color: var(--text); animation: blink 1s steps(1) infinite; }
+    .digital-minutes { color: var(--minute-color); }
+
+    @keyframes blink { 50% { opacity: 0.25; } }
+
+    .digital-legend { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+
+    .legend {
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      color: #fff;
+    }
+
+    .legend-hour { background: var(--hour-color); }
+    .legend-minute { background: var(--minute-color); }
+
+    .date { font-size: 1.15rem; font-weight: 700; color: var(--muted); text-align: center; }
+
+    .week { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+
+    .day-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      min-width: 92px;
+      padding: 0.8rem 0.7rem;
+      border-radius: 1.1rem;
+      background: #f1f5f9;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .day-pill .emoji { font-size: 2.6rem; line-height: 1.1; min-height: 2.9rem; }
+    .day-pill .day-name { font-size: 1.05rem; }
+
+    .day-pill .activity-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #a16207;
+      text-align: center;
+    }
+
+    .day-pill.today { background: #dbeafe; color: var(--hour-color); box-shadow: 0 0 0 4px var(--hour-color); }
+    .day-pill.has-activity { background: #fef9c3; color: #854d0e; }
+    .day-pill.today.has-activity { background: #fef08a; box-shadow: 0 0 0 4px var(--minute-color); color: #92400e; }
+
+    .play-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      min-width: 180px;
+      min-height: 84px;
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 999px;
+      background: var(--green);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.6rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 0 #14532d, 0 14px 24px rgba(20, 83, 45, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .play-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #14532d, 0 6px 12px rgba(20, 83, 45, 0.35); }
+    .play-btn[disabled] { background: #86efac; box-shadow: 0 8px 0 #4ade80; cursor: default; }
+    .play-icon { width: 0; height: 0; border-left: 22px solid #fff; border-top: 14px solid transparent; border-bottom: 14px solid transparent; }
+
+    .speech-note { font-size: 0.95rem; font-weight: 700; color: #b91c1c; text-align: center; min-height: 1.2em; }
+
+    noscript p { margin-top: 0.5rem; font-weight: 700; color: #b91c1c; text-align: center; }
+
+    /* ---------- Practice view ---------- */
+    .practice-card {
+      width: 100%;
+      background: var(--card);
+      border-radius: 1.75rem;
+      padding: 1.75rem 1.25rem;
+      box-shadow: 0 18px 45px rgba(30, 41, 59, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+    }
+
+    .levels { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; }
+
+    .level-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.15rem;
+      min-width: 118px;
+      padding: 0.75rem 0.8rem;
+      border: 3px solid transparent;
+      border-radius: 1.2rem;
+      background: #f1f5f9;
+      font-family: inherit;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .level-btn .level-icon { font-size: 1.9rem; line-height: 1.1; }
+    .level-btn .level-name { font-size: 0.95rem; }
+    .level-btn .level-stars { font-size: 0.8rem; color: #f59e0b; letter-spacing: 0.05em; }
+    .level-btn.selected { border-color: var(--purple); background: #f3e8ff; color: var(--purple); }
+
+    .quiz-question { font-size: 1.5rem; font-weight: 800; text-align: center; }
+
+    .quiz-clock { width: min(260px, 70vw); height: auto; display: block; }
+
+    .answers { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; }
+
+    .answer-btn {
+      min-width: 150px;
+      min-height: 68px;
+      padding: 0.7rem 1.1rem;
+      border: none;
+      border-radius: 999px;
+      background: #ede9fe;
+      color: #5b21b6;
+      font-family: inherit;
+      font-size: 1.35rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #c4b5fd;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .answer-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c4b5fd; }
+    .answer-btn.correct { background: #bbf7d0; color: #14532d; box-shadow: 0 5px 0 #4ade80; }
+    .answer-btn.wrong { background: #fecaca; color: #7f1d1d; box-shadow: 0 5px 0 #f87171; }
+    .answer-btn:disabled { cursor: default; }
+
+    .quiz-controls { display: flex; gap: 0.7rem; flex-wrap: wrap; justify-content: center; }
+
+    .hint-btn, .next-btn {
+      padding: 0.8rem 1.5rem;
+      border: none;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+    }
+
+    .hint-btn { background: #f59e0b; box-shadow: 0 5px 0 #b45309; }
+    .next-btn { background: var(--purple); box-shadow: 0 5px 0 #5b21b6; }
+    .hint-btn:active, .next-btn:active { transform: translateY(3px); }
+
+    .progress-row { display: flex; align-items: center; gap: 0.6rem; font-size: 1.25rem; font-weight: 800; }
+
+    .medal { font-size: 2.6rem; }
+    .confetti { position: fixed; top: -10px; font-size: 1.6rem; pointer-events: none; z-index: 10; animation: fall 2.2s linear forwards; }
+
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(540deg); opacity: 0.6; }
+    }
+
+    @media (max-width: 640px) {
+      .clocks { flex-direction: column; gap: 1.5rem; padding: 1.5rem 1rem; }
+      .title { font-size: 1.4rem; }
+      .day-pill { min-width: 76px; }
+      .day-pill .emoji { font-size: 2.2rem; min-height: 2.5rem; }
+      .level-btn { min-width: 100px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1 class="title">Hoe laat is het in Brussel?</h1>
+
+    <div class="tabs">
+      <button id="tab-clock" class="tab active" type="button">⏰ Klok</button>
+      <button id="tab-practice" class="tab" type="button">🎓 Oefenen</button>
+    </div>
+
+    <!-- ================= LIVE CLOCK ================= -->
+    <div id="view-clock" class="view active">
+      <div class="clocks">
+        <section>
+          <svg id="live-clock" class="analog" viewBox="0 0 200 200" role="img" aria-label="Analoge klok met Brusselse tijd"></svg>
+        </section>
+
+        <section class="digital-wrap">
+          <div class="digital">
+            <span class="digital-hours" id="digital-hours">--</span>
+            <span class="digital-colon">:</span>
+            <span class="digital-minutes" id="digital-minutes">--</span>
+          </div>
+          <div class="digital-legend">
+            <span class="legend legend-hour">blauw = uren</span>
+            <span class="legend legend-minute">oranje = minuten</span>
+          </div>
+          <div class="date" id="date"></div>
+          <noscript><p>JavaScript is hier geblokkeerd — open dit bestand in Chrome, Safari of Edge om de live tijd te zien.</p></noscript>
+        </section>
+      </div>
+
+      <button id="play-btn" class="play-btn" type="button">
+        <span class="play-icon" aria-hidden="true"></span>
+        <span id="play-label">Luister</span>
+      </button>
+      <div class="week" id="week"></div>
+      <p class="speech-note" id="speech-note"></p>
+    </div>
+
+    <!-- ================= PRACTICE ================= -->
+    <div id="view-practice" class="view">
+      <div class="practice-card">
+        <div class="levels" id="levels"></div>
+
+        <div id="quiz-area" style="display:none; flex-direction:column; align-items:center; gap:1.1rem; width:100%;">
+          <div class="progress-row"><span id="progress-stars">⭐ 0 / 10</span></div>
+          <div class="quiz-question" id="quiz-question"></div>
+          <svg id="quiz-clock" class="quiz-clock" viewBox="0 0 200 200" role="img" aria-label="Oefenklok"></svg>
+          <div class="answers" id="answers"></div>
+          <p class="speech-note" id="quiz-feedback" style="color:#16a34a; min-height:1.4em;"></p>
+          <div class="quiz-controls">
+            <button id="hint-btn" class="hint-btn" type="button">💡 Hint</button>
+            <button id="next-btn" class="next-btn" type="button" style="display:none;">Volgende ➜</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var TIMEZONE = "Europe/Brussels";
+
+      /* ================= Shared: speech ================= */
+      var voices = [];
+      function loadVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+      function pickVoice() {
+        var preferred = voices.filter(function (v) { return /^nl/i.test(v.lang); });
+        return preferred.length ? preferred[0] : null;
+      }
+      function speak(text, opts) {
+        opts = opts || {};
+        if (!window.speechSynthesis) return;
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "nl-NL";
+        u.rate = opts.rate || 0.75;
+        u.pitch = 1.1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        if (opts.onstart) u.onstart = opts.onstart;
+        if (opts.onend) u.onend = opts.onend;
+        if (opts.onerror) u.onerror = opts.onerror;
+        speechSynthesis.speak(u);
+      }
+
+      /* ================= Shared: clock builder ================= */
+      function buildClockFace(svg) {
+        svg.textContent = "";
+        var ns = "http://www.w3.org/2000/svg";
+        function el(name, attrs, parent) {
+          var e = document.createElementNS(ns, name);
+          for (var k in attrs) e.setAttribute(k, attrs[k]);
+          (parent || svg).appendChild(e);
+          return e;
+        }
+        el("circle", { cx: 100, cy: 100, r: 96, fill: "#fdfdfd", stroke: "#334155", "stroke-width": 6 });
+        for (var m = 0; m < 60; m++) {
+          if (m % 5 !== 0) {
+            el("line", { x1: 100, y1: 8, x2: 100, y2: 15, stroke: "#cbd5e1", "stroke-width": 2, transform: "rotate(" + (m * 6) + " 100 100)" });
+          }
+        }
+        for (var h = 0; h < 12; h++) {
+          el("line", { x1: 100, y1: 8, x2: 100, y2: 18, stroke: "#334155", "stroke-width": 4, "stroke-linecap": "round", transform: "rotate(" + (h * 30) + " 100 100)" });
+        }
+        var labels = { 12: [100, 24], 1: [139, 34], 2: [166, 61], 3: [176, 100], 4: [166, 139], 5: [139, 166], 6: [100, 176], 7: [61, 166], 8: [34, 139], 9: [24, 100], 10: [34, 61], 11: [61, 34] };
+        for (var n in labels) {
+          var t = el("text", { x: labels[n][0], y: labels[n][1], "font-family": "Arial, sans-serif", "font-size": 17, "font-weight": 800, fill: "#1e293b", "text-anchor": "middle", "dominant-baseline": "central" });
+          t.textContent = n;
+        }
+        return {
+          hour: el("g", {}),
+          minute: el("g", {}),
+          second: el("line", { x1: 100, y1: 106, x2: 100, y2: 30, stroke: "#94a3b8", "stroke-width": 3, "stroke-linecap": "round" })
+        };
+      }
+
+      function addHands(hands) {
+        var ns = "http://www.w3.org/2000/svg";
+        var hourLine = document.createElementNS(ns, "line");
+        hourLine.setAttribute("x1", 100); hourLine.setAttribute("y1", 100); hourLine.setAttribute("x2", 100); hourLine.setAttribute("y2", 54);
+        hourLine.setAttribute("stroke", "#2563eb"); hourLine.setAttribute("stroke-width", 11); hourLine.setAttribute("stroke-linecap", "round");
+        var hourText = document.createElementNS(ns, "text");
+        hourText.setAttribute("x", 100); hourText.setAttribute("y", 62); hourText.setAttribute("text-anchor", "middle");
+        hourText.setAttribute("dominant-baseline", "central"); hourText.setAttribute("class", "hand-label");
+        hourText.textContent = "UUR";
+        hands.hour.appendChild(hourLine); hands.hour.appendChild(hourText);
+
+        var minLine = document.createElementNS(ns, "line");
+        minLine.setAttribute("x1", 100); minLine.setAttribute("y1", 100); minLine.setAttribute("x2", 100); minLine.setAttribute("y2", 36);
+        minLine.setAttribute("stroke", "#f97316"); minLine.setAttribute("stroke-width", 8); minLine.setAttribute("stroke-linecap", "round");
+        var minText = document.createElementNS(ns, "text");
+        minText.setAttribute("x", 100); minText.setAttribute("y", 45); minText.setAttribute("text-anchor", "middle");
+        minText.setAttribute("dominant-baseline", "central"); minText.setAttribute("class", "hand-label");
+        minText.textContent = "MIN";
+        hands.minute.appendChild(minLine); hands.minute.appendChild(minText);
+
+        var center = document.createElementNS(ns, "circle");
+        center.setAttribute("cx", 100); center.setAttribute("cy", 100); center.setAttribute("r", 6); center.setAttribute("fill", "#334155");
+        hands.hour.parentNode.appendChild(center);
+      }
+
+      function setHands(hands, h, m, s) {
+        hands.hour.setAttribute("transform", "rotate(" + ((h % 12) * 30 + m * 0.5) + " 100 100)");
+        hands.minute.setAttribute("transform", "rotate(" + (m * 6 + (s || 0) * 0.1) + " 100 100)");
+        if (hands.second) hands.second.setAttribute("transform", "rotate(" + ((s || 0) * 6) + " 100 100)");
+      }
+
+      /* ================= Live clock ================= */
+      var weekdayFormatter = new Intl.DateTimeFormat("nl-BE", { timeZone: TIMEZONE, weekday: "short" });
+      var dateFormatter = new Intl.DateTimeFormat("nl-BE", { timeZone: TIMEZONE, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      var timeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: TIMEZONE, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+
+      var DAY_CODES = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+      var DAY_NAMES = { ma: "maandag", di: "dinsdag", wo: "woensdag", do: "donderdag", vr: "vrijdag", za: "zaterdag", zo: "zondag" };
+      var ACTIVITIES = {
+        wo: { emoji: "🤸", name: "Gymnastiek" },
+        vr: { emoji: "🥋", name: "Taekwondo" },
+        za: { emoji: "🏊", name: "Zwemmen" }
+      };
+
+      var liveSvg = document.getElementById("live-clock");
+      var liveHands = buildClockFace(liveSvg);
+      addHands(liveHands);
+      var digitalHours = document.getElementById("digital-hours");
+      var digitalMinutes = document.getElementById("digital-minutes");
+      var dateEl = document.getElementById("date");
+      var weekEl = document.getElementById("week");
+      var playBtn = document.getElementById("play-btn");
+      var playLabel = document.getElementById("play-label");
+      var speechNote = document.getElementById("speech-note");
+
+      function getBrusselsParts(now) {
+        var parts = {};
+        timeFormatter.formatToParts(now).forEach(function (p) { parts[p.type] = p.value; });
+        return {
+          hours: parseInt(parts.hour, 10) % 24,
+          minutes: parseInt(parts.minute, 10),
+          seconds: parseInt(parts.second, 10)
+        };
+      }
+
+      function buildWeek(todayCode) {
+        weekEl.textContent = "";
+        DAY_CODES.forEach(function (code) {
+          var activity = ACTIVITIES[code];
+          var pill = document.createElement("div");
+          pill.className = "day-pill" + (activity ? " has-activity" : "") + (code === todayCode ? " today" : "");
+          var emoji = document.createElement("span");
+          emoji.className = "emoji";
+          emoji.textContent = activity ? activity.emoji : "";
+          var dayName = document.createElement("span");
+          dayName.className = "day-name";
+          dayName.textContent = DAY_NAMES[code];
+          pill.appendChild(emoji);
+          pill.appendChild(dayName);
+          if (activity) {
+            var activityName = document.createElement("span");
+            activityName.className = "activity-name";
+            activityName.textContent = activity.name;
+            pill.appendChild(activityName);
+          }
+          weekEl.appendChild(pill);
+        });
+      }
+
+      function updateClock() {
+        var now = new Date();
+        var t = getBrusselsParts(now);
+        var displayHour = t.hours % 12 === 0 ? 12 : t.hours % 12;
+        digitalHours.textContent = String(displayHour).padStart(2, "0");
+        digitalMinutes.textContent = String(t.minutes).padStart(2, "0");
+        dateEl.textContent = dateFormatter.format(now);
+        buildWeek(String(weekdayFormatter.format(now)).replace(".", "").toLowerCase());
+        setHands(liveHands, t.hours, t.minutes, t.seconds);
+      }
+
+      function speakTime() {
+        if (!window.speechSynthesis) {
+          speechNote.textContent = "Sorry, deze browser kan niet praten — probeer Chrome, Safari of Edge.";
+          return;
+        }
+        var t = getBrusselsParts(new Date());
+        var spokenHour = t.hours % 12 === 0 ? 12 : t.hours % 12;
+        var phrase = "Hallo Jo Guhan, het is nu " + spokenHour + " uur";
+        if (t.minutes === 1) phrase += " en 1 minuut.";
+        else if (t.minutes > 1) phrase += " en " + t.minutes + " minuten.";
+        else phrase += ".";
+        speak(phrase, {
+          onstart: function () { playBtn.disabled = true; playLabel.textContent = "Zeg het…"; },
+          onend: function () { playBtn.disabled = false; playLabel.textContent = "Luister"; },
+          onerror: function () {
+            playBtn.disabled = false; playLabel.textContent = "Luister";
+            speechNote.textContent = "Oeps, praten lukte niet. Tik nog eens op Luister.";
+          }
+        });
+      }
+
+      if (window.speechSynthesis) {
+        loadVoices();
+        speechSynthesis.onvoiceschanged = loadVoices;
+      }
+      playBtn.addEventListener("click", speakTime);
+
+      /* ================= Practice mode ================= */
+      var LEVELS = [
+        { id: 1, icon: "⏰", name: "Hele uren" },
+        { id: 2, icon: "½", name: "Half uur" },
+        { id: 3, icon: "¼", name: "Kwartieren" },
+        { id: 4, icon: "5️⃣", name: "Per 5 minuten" },
+        { id: 5, icon: "🏆", name: "Alles gemixt" }
+      ];
+
+      var PROGRESS_KEY = "klok-oefen-sterren";
+      var stars = {};
+      try { stars = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}"); } catch (e) { stars = {}; }
+
+      var currentLevel = 1;
+      var questionIndex = 0;
+      var correctCount = 0;
+      var current = null;
+      var answered = false;
+      var quizHands = null;
+
+      var levelsEl = document.getElementById("levels");
+      var quizArea = document.getElementById("quiz-area");
+      var quizQuestion = document.getElementById("quiz-question");
+      var quizClockSvg = document.getElementById("quiz-clock");
+      var answersEl = document.getElementById("answers");
+      var quizFeedback = document.getElementById("quiz-feedback");
+      var hintBtn = document.getElementById("hint-btn");
+      var nextBtn = document.getElementById("next-btn");
+      var progressStars = document.getElementById("progress-stars");
+
+      function starsFor(level) { return stars[level] || 0; }
+
+      function renderLevels() {
+        levelsEl.textContent = "";
+        LEVELS.forEach(function (lv) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "level-btn" + (lv.id === currentLevel ? " selected" : "");
+          var icon = document.createElement("span");
+          icon.className = "level-icon";
+          icon.textContent = lv.icon;
+          var name = document.createElement("span");
+          name.className = "level-name";
+          name.textContent = lv.name;
+          var st = document.createElement("span");
+          st.className = "level-stars";
+          st.textContent = "⭐ " + starsFor(lv.id) + "/3";
+          b.appendChild(icon); b.appendChild(name); b.appendChild(st);
+          b.addEventListener("click", function () {
+            currentLevel = lv.id;
+            startQuiz();
+          });
+          levelsEl.appendChild(b);
+        });
+      }
+
+      function rand(min, max) { return min + Math.floor(Math.random() * (max - min + 1)); }
+
+      function makeQuestion(level) {
+        var h, m;
+        if (level === 1) { h = rand(1, 12); m = 0; }
+        else if (level === 2) { h = rand(1, 12); m = 30; }
+        else if (level === 3) { h = rand(1, 12); m = [15, 30, 45][rand(0, 2)]; }
+        else if (level === 4) { h = rand(1, 12); m = rand(1, 11) * 5; }
+        else { h = rand(1, 12); m = rand(0, 11) * 5; }
+        var options = [label(h, m)];
+        var guard = 0;
+        while (options.length < 3 && guard++ < 60) {
+          var oh = rand(1, 12);
+          var om = level === 1 ? 0 : (level === 2 ? 30 : rand(0, 11) * 5);
+          var lab = label(oh, om);
+          if (options.indexOf(lab) === -1) options.push(lab);
+        }
+        for (var i = options.length - 1; i > 0; i--) {
+          var j = rand(0, i);
+          var tmp = options[i]; options[i] = options[j]; options[j] = tmp;
+        }
+        return { h: h, m: m, options: options, correct: label(h, m) };
+      }
+
+      function label(h, m) {
+        if (m === 0) return h + " uur";
+        if (m === 30) return "half " + ((h % 12) + 1);
+        if (m === 15) return "kwart over " + h;
+        if (m === 45) return "kwart voor " + ((h % 12) + 1);
+        return h + " uur " + m;
+      }
+
+      function spokenLabel(h, m) {
+        if (m === 0) return h + " uur precies";
+        if (m === 30) return "half " + ((h % 12) + 1) + ", dat is " + h + " uur en 30 minuten";
+        if (m === 15) return "kwart over " + h + ", dat is " + h + " uur en 15 minuten";
+        if (m === 45) return "kwart voor " + ((h % 12) + 1) + ", dat is " + ((h % 12) + 1) + " uur nog 15 minuten, oftewel " + h + " uur en 45 minuten";
+        return h + " uur en " + m + " minuten";
+      }
+
+      function startQuiz() {
+        questionIndex = 0;
+        correctCount = 0;
+        renderLevels();
+        quizArea.style.display = "flex";
+        if (!quizHands) {
+          quizHands = buildClockFace(quizClockSvg);
+          addHands(quizHands);
+        }
+        nextQuestion();
+      }
+
+      function nextQuestion() {
+        answered = false;
+        current = makeQuestion(currentLevel);
+        quizFeedback.textContent = "";
+        nextBtn.style.display = "none";
+        progressStars.textContent = "⭐ " + correctCount + " / 10";
+        quizQuestion.textContent = "Welke tijd wijst de klok? (Oefening " + (questionIndex + 1) + " van 10)";
+        setHands(quizHands, current.h, current.m, 0);
+
+        answersEl.textContent = "";
+        current.options.forEach(function (opt) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "answer-btn";
+          b.textContent = opt;
+          b.addEventListener("click", function () { answer(b, opt); });
+          answersEl.appendChild(b);
+        });
+      }
+
+      function answer(btn, opt) {
+        if (answered) return;
+        answered = true;
+        var buttons = answersEl.querySelectorAll(".answer-btn");
+        buttons.forEach(function (b) { b.disabled = true; });
+        if (opt === current.correct) {
+          btn.classList.add("correct");
+          correctCount++;
+          progressStars.textContent = "⭐ " + correctCount + " / 10";
+          quizFeedback.textContent = "🎉 Goed gedaan, Jo Guhan!";
+          speak("Ja! Het is " + spokenLabel(current.h, current.m) + ". Goed gedaan!");
+          confetti();
+          if (correctCount >= 10) {
+            var before = starsFor(currentLevel);
+            if (correctCount === 10 && before < 3) {
+              stars[currentLevel] = Math.min(3, before + 1);
+              try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(stars)); } catch (e) {}
+              renderLevels();
+              quizFeedback.textContent = "🏆 10 van 10! Je verdient een ster!";
+              speak("Wow, tien van tien! Je verdient een ster! Jo Guhan, jij bent een echte klokkenkampioen!");
+            }
+          }
+        } else {
+          btn.classList.add("wrong");
+          var correctBtn = null;
+          buttons.forEach(function (b) { if (b.textContent === current.correct) correctBtn = b; });
+          if (correctBtn) correctBtn.classList.add("correct");
+          quizFeedback.textContent = "Bijna! Kijk nog goed naar de wijzers.";
+          speak("Bijna! De kleine wijzer wijst naar " + current.h + ". Kijk met de hint!");
+        }
+        questionIndex++;
+        nextBtn.style.display = "inline-flex";
+        nextBtn.textContent = questionIndex >= 10 ? "⭐ Klaar — nog een keer?" : "Volgende ➜";
+      }
+
+      hintBtn.addEventListener("click", function () {
+        if (!current) return;
+        var hint;
+        if (current.m === 0) {
+          hint = "De kleine blauwe wijzer wijst naar " + current.h + ". De grote oranje wijzer wijst naar 12. Dus het is " + current.h + " uur!";
+        } else if (current.m === 30) {
+          hint = "De kleine wijzer staat tussen " + current.h + " en " + ((current.h % 12) + 1) + ". De grote wijzer wijst naar 6, dat is een half uur. Dus het is half " + ((current.h % 12) + 1) + "!";
+        } else {
+          hint = "Tel met vijven langs de grote oranje wijzer: 5, 10, 15… De grote wijzer wijst naar " + (current.m / 5) + ", dus het is " + current.m + " minuten. En de kleine wijzer staat bij " + current.h + ".";
+        }
+        speak(hint);
+        quizFeedback.textContent = "💡 " + hint;
+      });
+
+      nextBtn.addEventListener("click", function () {
+        if (questionIndex >= 10) startQuiz();
+        else nextQuestion();
+      });
+
+      function confetti() {
+        var icons = ["⭐", "🎉", "🌟", "❤️", "🥇"];
+        for (var i = 0; i < 14; i++) {
+          var c = document.createElement("div");
+          c.className = "confetti";
+          c.textContent = icons[rand(0, icons.length - 1)];
+          c.style.left = rand(2, 96) + "vw";
+          c.style.animationDelay = (Math.random() * 0.5) + "s";
+          document.body.appendChild(c);
+          setTimeout(function (el) { return function () { el.remove(); }; }(c), 3000);
+        }
+      }
+
+      /* ================= Tabs ================= */
+      var tabClock = document.getElementById("tab-clock");
+      var tabPractice = document.getElementById("tab-practice");
+      var viewClock = document.getElementById("view-clock");
+      var viewPractice = document.getElementById("view-practice");
+
+      function showTab(which) {
+        var clockActive = which === "clock";
+        tabClock.classList.toggle("active", clockActive);
+        tabPractice.classList.toggle("active", !clockActive);
+        viewClock.classList.toggle("active", clockActive);
+        viewPractice.classList.toggle("active", !clockActive);
+      }
+      tabClock.addEventListener("click", function () { showTab("clock"); });
+      tabPractice.addEventListener("click", function () { showTab("practice"); });
+
+      renderLevels();
+      updateClock();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+</body>
+</html>
