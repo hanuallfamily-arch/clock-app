@@ -134,7 +134,8 @@
     }
 
     .day-pill .emoji { font-size: 2.6rem; line-height: 1.1; min-height: 2.9rem; }
-    .day-pill .day-name { font-size: 1.05rem; }
+    .day-pill .day-name { font-size: 1.05rem;   text-transform: uppercase;
+    }
 
     .day-pill .activity-name {
       font-size: 0.72rem;
@@ -278,7 +279,19 @@
       .day-pill .emoji { font-size: 2.2rem; min-height: 2.5rem; }
       .level-btn { min-width: 100px; }
     }
-  </style>
+  
+    /* ---------- Timer ---------- */
+    .timer { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; background: #fff7ed; border: 3px dashed #fb923c; border-radius: 1.25rem; padding: 1rem 1.25rem; margin-top: 0.75rem; }
+    .timer-title { font-weight: 800; color: #c2410c; font-size: 1.05rem; }
+    .timer-display { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #9a3412; line-height: 1; }
+    .timer-display.done { color: #16a34a; animation: timerDone 0.6s steps(1) infinite; }
+    @keyframes timerDone { 50% { opacity: 0.2; } }
+    .timer-presets { display: flex; gap: 0.45rem; flex-wrap: wrap; justify-content: center; }
+    .timer-btn { border: none; border-radius: 999px; padding: 0.5rem 0.9rem; font-family: inherit; font-weight: 800; font-size: 1rem; background: #fed7aa; color: #9a3412; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .timer-btn:active { transform: translateY(2px); }
+    .timer-stop { background: #fecaca; color: #7f1d1d; }
+    .timer-note { font-size: 0.95rem; font-weight: 700; color: #c2410c; min-height: 1.2em; text-align: center; }
+    </style>
 </head>
 <body>
   <main class="app">
@@ -307,6 +320,19 @@
             <span class="legend legend-minute">oranje = minuten</span>
           </div>
           <div class="date" id="date"></div>
+
+        <div class="timer" id="timer">
+          <div class="timer-title">⏲️ Timer</div>
+          <div class="timer-display" id="timer-display">0:00</div>
+          <div class="timer-presets">
+            <button class="timer-btn" type="button" data-min="1">1 min</button>
+            <button class="timer-btn" type="button" data-min="3">3 min</button>
+            <button class="timer-btn" type="button" data-min="5">5 min</button>
+            <button class="timer-btn" type="button" data-min="10">10 min</button>
+            <button class="timer-btn timer-stop" type="button" id="timer-stop">Stop</button>
+          </div>
+          <div class="timer-note" id="timer-note"></div>
+        </div>
           <noscript><p>JavaScript is hier geblokkeerd — open dit bestand in Chrome, Safari of Edge om de live tijd te zien.</p></noscript>
         </section>
       </div>
@@ -738,6 +764,83 @@
       renderLevels();
       updateClock();
       setInterval(updateClock, 1000);
+
+      /* ================= Timer ================= */
+      var timerDisplay = document.getElementById("timer-display");
+      var timerNote = document.getElementById("timer-note");
+      var timerElapsed = 0;
+      var timerTarget = 0;
+      var timerIv = null;
+
+      function timerFormat(s) {
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return m + ":" + (r < 10 ? "0" : "") + r;
+      }
+
+      function timerRing() {
+        timerDisplay.classList.add("done");
+        timerNote.textContent = "KLAAR! De tijd is om!";
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            var ctx = new Ctx();
+            var t0 = ctx.currentTime;
+            [0, 0.45, 0.9, 1.35].forEach(function (off) {
+              var o = ctx.createOscillator();
+              var g = ctx.createGain();
+              o.connect(g); g.connect(ctx.destination);
+              o.type = "sine"; o.frequency.value = 880;
+              g.gain.setValueAtTime(0.0001, t0 + off);
+              g.gain.exponentialRampToValueAtTime(0.7, t0 + off + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.4);
+              o.start(t0 + off); o.stop(t0 + off + 0.45);
+            });
+          }
+        } catch (e) {}
+        if (window.speechSynthesis) {
+          try {
+            speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance("Jo Guhan, de timer is klaar!");
+            u.lang = "nl-NL"; u.rate = 0.8;
+            var v = pickVoice(); if (v) u.voice = v;
+            speechSynthesis.speak(u);
+          } catch (e) {}
+        }
+      }
+
+      function timerTick() {
+        timerElapsed++;
+        timerDisplay.textContent = timerFormat(timerElapsed);
+        if (timerTarget && timerElapsed >= timerTarget * 60) {
+          if (timerIv) { clearInterval(timerIv); timerIv = null; }
+          timerRing();
+        }
+      }
+
+      function timerStart(min) {
+        timerStop();
+        timerTarget = min;
+        timerElapsed = 0;
+        timerDisplay.classList.remove("done");
+        timerDisplay.textContent = timerFormat(0);
+        timerNote.textContent = "Gestart: " + min + " minu" + (min > 1 ? "ten" : "") + ". De bel rinkelt als de tijd om is!";
+        timerIv = setInterval(timerTick, 1000);
+      }
+
+      function timerStop() {
+        if (timerIv) { clearInterval(timerIv); timerIv = null; }
+        timerTarget = 0; timerElapsed = 0;
+        timerDisplay.classList.remove("done");
+        timerDisplay.textContent = timerFormat(0);
+        timerNote.textContent = "";
+      }
+
+      document.querySelectorAll(".timer-btn[data-min]").forEach(function (b) {
+        b.addEventListener("click", function () { timerStart(parseInt(b.getAttribute("data-min"), 10)); });
+      });
+      document.getElementById("timer-stop").addEventListener("click", timerStop);
+
     })();
   </script>
 </body>

@@ -93,7 +93,8 @@
     }
 
     .digital-hours {
-      color: var(--hour-color);
+      
+color: var(--hour-color);
     }
 
     .digital-colon {
@@ -167,6 +168,7 @@
 
     .day-pill .day-name {
       font-size: 1.05rem;
+      text-transform: uppercase;
     }
 
     .day-pill .activity-name {
@@ -199,7 +201,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.6rem;
+      gap: 0.6re
+m;
       min-width: 180px;
       min-height: 84px;
       padding: 1rem 2rem;
@@ -272,7 +275,19 @@
         min-height: 2.5rem;
       }
     }
-  </style>
+  
+    /* ---------- Timer ---------- */
+    .timer { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; background: #fff7ed; border: 3px dashed #fb923c; border-radius: 1.25rem; padding: 1rem 1.25rem; margin-top: 0.75rem; }
+    .timer-title { font-weight: 800; color: #c2410c; font-size: 1.05rem; }
+    .timer-display { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #9a3412; line-height: 1; }
+    .timer-display.done { color: #16a34a; animation: timerDone 0.6s steps(1) infinite; }
+    @keyframes timerDone { 50% { opacity: 0.2; } }
+    .timer-presets { display: flex; gap: 0.45rem; flex-wrap: wrap; justify-content: center; }
+    .timer-btn { border: none; border-radius: 999px; padding: 0.5rem 0.9rem; font-family: inherit; font-weight: 800; font-size: 1rem; background: #fed7aa; color: #9a3412; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .timer-btn:active { transform: translateY(2px); }
+    .timer-stop { background: #fecaca; color: #7f1d1d; }
+    .timer-note { font-size: 0.95rem; font-weight: 700; color: #c2410c; min-height: 1.2em; text-align: center; }
+    </style>
 </head>
 <body>
   <main class="app">
@@ -284,7 +299,8 @@
           <circle cx="100" cy="100" r="96" fill="#fdfdfd" stroke="#334155" stroke-width="6" />
 
           <g stroke="#cbd5e1" stroke-width="2">
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(6 100 100)" />
+            <line x1="100" y1="8" x2="100" y2=
+"15" transform="rotate(6 100 100)" />
             <line x1="100" y1="8" x2="100" y2="15" transform="rotate(12 100 100)" />
             <line x1="100" y1="8" x2="100" y2="15" transform="rotate(18 100 100)" />
             <line x1="100" y1="8" x2="100" y2="15" transform="rotate(24 100 100)" />
@@ -307,7 +323,8 @@
             <line x1="100" y1="8" x2="100" y2="15" transform="rotate(156 100 100)" />
             <line x1="100" y1="8" x2="100" y2="15" transform="rotate(162 100 100)" />
             <line x1="100" y1="8" x2="100" y2="15" transform="rotate(168 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(174 100 100)" />
+            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(174 100 100)"
+ />
             <line x1="100" y1="8" x2="100" y2="15" transform="rotate(186 100 100)" />
             <line x1="100" y1="8" x2="100" y2="15" transform="rotate(192 100 100)" />
             <line x1="100" y1="8" x2="100" y2="15" transform="rotate(198 100 100)" />
@@ -331,7 +348,8 @@
             <line x1="100" y1="8" x2="100" y2="15" transform="rotate(336 100 100)" />
             <line x1="100" y1="8" x2="100" y2="15" transform="rotate(342 100 100)" />
             <line x1="100" y1="8" x2="100" y2="15" transform="rotate(348 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(354 100 100)" />
+            <line 
+x1="100" y1="8" x2="100" y2="15" transform="rotate(354 100 100)" />
           </g>
 
           <g stroke="#334155" stroke-width="4" stroke-linecap="round">
@@ -365,7 +383,8 @@
           </g>
 
           <g id="hour-hand" transform="rotate(304.5 100 100)">
-            <line x1="100" y1="100" x2="100" y2="54" stroke="#2563eb" stroke-width="11" stroke-linecap="round" />
+            <line x1="100" y1="100" x2="100" y2="54" stroke="#2563eb" stroke-width="11" stroke-lineca
+p="round" />
             <text class="hand-label" x="100" y="62" text-anchor="middle" dominant-baseline="central">UUR</text>
           </g>
           <g id="minute-hand" transform="rotate(54 100 100)">
@@ -388,6 +407,19 @@
           <span class="legend legend-minute">oranje = minuten</span>
         </div>
         <div class="date" id="date"></div>
+
+        <div class="timer" id="timer">
+          <div class="timer-title">⏲️ Timer</div>
+          <div class="timer-display" id="timer-display">0:00</div>
+          <div class="timer-presets">
+            <button class="timer-btn" type="button" data-min="1">1 min</button>
+            <button class="timer-btn" type="button" data-min="3">3 min</button>
+            <button class="timer-btn" type="button" data-min="5">5 min</button>
+            <button class="timer-btn" type="button" data-min="10">10 min</button>
+            <button class="timer-btn timer-stop" type="button" id="timer-stop">Stop</button>
+          </div>
+          <div class="timer-note" id="timer-note"></div>
+        </div>
         <noscript><p>JavaScript is hier geblokkeerd — open dit bestand in Chrome, Safari of Edge om de live tijd te zien.</p></noscript>
       </section>
     </div>
@@ -408,7 +440,8 @@
       var minuteHand = document.getElementById("minute-hand");
       var secondHand = document.getElementById("second-hand");
       var digitalHours = document.getElementById("digital-hours");
-      var digitalMinutes = document.getElementById("digital-minutes");
+      var digitalMinutes = document.getElementById("d
+igital-minutes");
       var dateEl = document.getElementById("date");
       var weekEl = document.getElementById("week");
       var playBtn = document.getElementById("play-btn");
@@ -473,7 +506,8 @@
           pill.className = "day-pill" + (activity ? " has-activity" : "") +
             (code === todayCode ? " today" : "");
 
-          var emoji = document.createElement("span");
+          var emoji = doc
+ument.createElement("span");
           emoji.className = "emoji";
           emoji.textContent = activity ? activity.emoji : "";
 
@@ -528,7 +562,8 @@
           speechNote.textContent = "Sorry, deze browser kan niet praten — probeer Chrome, Safari of Edge.";
           return;
         }
-        var t = getBrusselsParts(new Date());
+       
+ var t = getBrusselsParts(new Date());
         var spokenHour = t.hours % 12 === 0 ? 12 : t.hours % 12;
         var phrase = "Hallo Jo Guhan, het is nu " + spokenHour + " uur";
         if (t.minutes === 1) {
@@ -572,6 +607,83 @@
 
       updateClock();
       setInterval(updateClock, 1000);
+
+      /* ================= Timer ================= */
+      var timerDisplay = document.getElementById("timer-display");
+      var timerNote = document.getElementById("timer-note");
+      var timerElapsed = 0;
+      var timerTarget = 0;
+      var timerIv = null;
+
+      function timerFormat(s) {
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return m + ":" + (r < 10 ? "0" : "") + r;
+      }
+
+      function timerRing() {
+        timerDisplay.classList.add("done");
+        timerNote.textContent = "KLAAR! De tijd is om!";
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            var ctx = new Ctx();
+            var t0 = ctx.currentTime;
+            [0, 0.45, 0.9, 1.35].forEach(function (off) {
+              var o = ctx.createOscillator();
+              var g = ctx.createGain();
+              o.connect(g); g.connect(ctx.destination);
+              o.type = "sine"; o.frequency.value = 880;
+              g.gain.setValueAtTime(0.0001, t0 + off);
+              g.gain.exponentialRampToValueAtTime(0.7, t0 + off + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.4);
+              o.start(t0 + off); o.stop(t0 + off + 0.45);
+            });
+          }
+        } catch (e) {}
+        if (window.speechSynthesis) {
+          try {
+            speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance("Jo Guhan, de timer is klaar!");
+            u.lang = "nl-NL"; u.rate = 0.8;
+            var v = pickVoice(); if (v) u.voice = v;
+            speechSynthesis.speak(u);
+          } catch (e) {}
+        }
+      }
+
+      function timerTick() {
+        timerElapsed++;
+        timerDisplay.textContent = timerFormat(timerElapsed);
+        if (timerTarget && timerElapsed >= timerTarget * 60) {
+          if (timerIv) { clearInterval(timerIv); timerIv = null; }
+          timerRing();
+        }
+      }
+
+      function timerStart(min) {
+        timerStop();
+        timerTarget = min;
+        timerElapsed = 0;
+        timerDisplay.classList.remove("done");
+        timerDisplay.textContent = timerFormat(0);
+        timerNote.textContent = "Gestart: " + min + " minu" + (min > 1 ? "ten" : "") + ". De bel rinkelt als de tijd om is!";
+        timerIv = setInterval(timerTick, 1000);
+      }
+
+      function timerStop() {
+        if (timerIv) { clearInterval(timerIv); timerIv = null; }
+        timerTarget = 0; timerElapsed = 0;
+        timerDisplay.classList.remove("done");
+        timerDisplay.textContent = timerFormat(0);
+        timerNote.textContent = "";
+      }
+
+      document.querySelectorAll(".timer-btn[data-min]").forEach(function (b) {
+        b.addEventListener("click", function () { timerStart(parseInt(b.getAttribute("data-min"), 10)); });
+      });
+      document.getElementById("timer-stop").addEventListener("click", timerStop);
+
     })();
   </script>
 </body>
