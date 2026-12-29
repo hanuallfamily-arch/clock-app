@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="google" content="notranslate" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Leer de klok — Brussel</title>
   <style>
     :root {
@@ -19,11 +19,7 @@
       --face-border: #334155;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
@@ -45,11 +41,7 @@
       gap: 1.5rem;
     }
 
-    .title {
-      font-size: 1.8rem;
-      text-align: center;
-      color: #1d4ed8;
-    }
+    .title { font-size: 1.8rem; text-align: center; color: #1d4ed8; }
 
     .clocks {
       width: 100%;
@@ -64,25 +56,11 @@
       box-shadow: 0 18px 45px rgba(30, 41, 59, 0.18);
     }
 
-    .analog {
-      width: min(320px, 78vw);
-      height: auto;
-      display: block;
-    }
+    .analog { width: min(320px, 78vw); height: auto; display: block; }
 
-    .hand-label {
-      font-size: 8px;
-      font-weight: 800;
-      fill: #fff;
-      letter-spacing: 0.05em;
-    }
+    .hand-label { font-size: 8px; font-weight: 800; fill: #fff; letter-spacing: 0.05em; }
 
-    .digital-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.9rem;
-    }
+    .digital-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
 
     .digital {
       display: flex;
@@ -93,60 +71,21 @@
       line-height: 1;
     }
 
-    .digital-hours {
-      
-color: var(--hour-color);
-    }
+    .digital-hours { color: var(--hour-color); }
+    .digital-colon { color: var(--text); animation: blink 1s steps(1) infinite; }
+    .digital-minutes { color: var(--minute-color); }
 
-    .digital-colon {
-      color: var(--text);
-      animation: blink 1s steps(1) infinite;
-    }
+    @keyframes blink { 50% { opacity: 0.25; } }
 
-    .digital-minutes {
-      color: var(--minute-color);
-    }
+    .digital-legend { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
 
-    @keyframes blink {
-      50% { opacity: 0.25; }
-    }
+    .legend { font-size: 1rem; font-weight: 700; padding: 0.3rem 0.8rem; border-radius: 999px; color: #fff; }
+    .legend-hour { background: var(--hour-color); }
+    .legend-minute { background: var(--minute-color); }
 
-    .digital-legend {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
+    .date { font-size: 1.15rem; font-weight: 700; color: var(--muted); text-align: center; }
 
-    .legend {
-      font-size: 1rem;
-      font-weight: 700;
-      padding: 0.3rem 0.8rem;
-      border-radius: 999px;
-      color: #fff;
-    }
-
-    .legend-hour {
-      background: var(--hour-color);
-    }
-
-    .legend-minute {
-      background: var(--minute-color);
-    }
-
-    .date {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .week {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
+    .week { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
 
     .day-pill {
       display: flex;
@@ -161,15 +100,8 @@ color: var(--hour-color);
       color: var(--muted);
     }
 
-    .day-pill .emoji {
-      font-size: 2.6rem;
-      line-height: 1.1;
-      min-height: 2.9rem;
-    }
-
-    .day-pill .day-name {
-      font-size: 1.05rem;
-    }
+    .day-pill .emoji { font-size: 2.6rem; line-height: 1.1; min-height: 2.9rem; }
+    .day-pill .day-name { font-size: 1.05rem; text-transform: uppercase; }
 
     .day-pill .activity-name {
       font-size: 0.72rem;
@@ -180,29 +112,15 @@ color: var(--hour-color);
       text-align: center;
     }
 
-    .day-pill.today {
-      background: #dbeafe;
-      color: var(--hour-color);
-      box-shadow: 0 0 0 4px var(--hour-color);
-    }
-
-    .day-pill.has-activity {
-      background: #fef9c3;
-      color: #854d0e;
-    }
-
-    .day-pill.today.has-activity {
-      background: #fef08a;
-      box-shadow: 0 0 0 4px var(--minute-color);
-      color: #92400e;
-    }
+    .day-pill.today { background: #dbeafe; color: var(--hour-color); box-shadow: 0 0 0 4px var(--hour-color); }
+    .day-pill.has-activity { background: #fef9c3; color: #854d0e; }
+    .day-pill.today.has-activity { background: #fef08a; box-shadow: 0 0 0 4px var(--minute-color); color: #92400e; }
 
     .play-btn {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 0.6re
-m;
+      gap: 0.6rem;
       min-width: 180px;
       min-height: 84px;
       padding: 1rem 2rem;
@@ -221,59 +139,31 @@ m;
       user-select: none;
     }
 
-    .play-btn:active {
-      transform: translateY(6px);
-      box-shadow: 0 2px 0 #14532d, 0 6px 12px rgba(20, 83, 45, 0.35);
-    }
+    .play-btn:active { transform: translateY(6px); box-shadow: 0 2px 0 #14532d, 0 6px 12px rgba(20, 83, 45, 0.35); }
+    .play-btn[disabled] { background: #86efac; box-shadow: 0 8px 0 #4ade80; cursor: default; }
+    .play-icon { width: 0; height: 0; border-left: 22px solid #fff; border-top: 14px solid transparent; border-bottom: 14px solid transparent; }
 
-    .play-btn[disabled] {
-      background: #86efac;
-      box-shadow: 0 8px 0 #4ade80;
-      cursor: default;
-    }
+    .speech-note { font-size: 0.95rem; font-weight: 700; color: #b91c1c; text-align: center; min-height: 1.2em; }
 
-    .play-icon {
-      width: 0;
-      height: 0;
-      border-left: 22px solid #fff;
-      border-top: 14px solid transparent;
-      border-bottom: 14px solid transparent;
-    }
+    noscript p { margin-top: 0.5rem; font-weight: 700; color: #b91c1c; text-align: center; }
 
-    .speech-note {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #b91c1c;
-      text-align: center;
-      min-height: 1.2em;
-    }
-
-    noscript p {
-      margin-top: 0.5rem;
-      font-weight: 700;
-      color: #b91c1c;
-      text-align: center;
-    }
-
+    /* ---------- Timer ---------- */
+    .timer { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; background: #fff7ed; border: 3px dashed #fb923c; border-radius: 1.25rem; padding: 1rem 1.25rem; margin-top: 0.75rem; }
+    .timer-title { font-weight: 800; color: #c2410c; font-size: 1.05rem; }
+    .timer-display { font-size: 2.6rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #9a3412; line-height: 1; }
+    .timer-display.done { color: #16a34a; animation: timerDone 0.6s steps(1) infinite; }
+    @keyframes timerDone { 50% { opacity: 0.2; } }
+    .timer-presets { display: flex; gap: 0.45rem; flex-wrap: wrap; justify-content: center; }
+    .timer-btn { border: none; border-radius: 999px; padding: 0.5rem 0.9rem; font-family: inherit; font-weight: 800; font-size: 1rem; background: #fed7aa; color: #9a3412; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+    .timer-btn:active { transform: translateY(2px); }
+    .timer-stop { background: #fecaca; color: #7f1d1d; }
+    .timer-note { font-size: 0.95rem; font-weight: 700; color: #c2410c; min-height: 1.2em; text-align: center; }
+  
     @media (max-width: 640px) {
-      .clocks {
-        flex-direction: column;
-        gap: 1.5rem;
-        padding: 1.5rem 1rem;
-      }
-
-      .title {
-        font-size: 1.4rem;
-      }
-
-      .day-pill {
-        min-width: 76px;
-      }
-
-      .day-pill .emoji {
-        font-size: 2.2rem;
-        min-height: 2.5rem;
-      }
+      .clocks { flex-direction: column; gap: 1.5rem; padding: 1.5rem 1rem; }
+      .title { font-size: 1.4rem; }
+      .day-pill { min-width: 76px; }
+      .day-pill .emoji { font-size: 2.2rem; min-height: 2.5rem; }
     }
   </style>
 </head>
@@ -283,105 +173,7 @@ m;
 
     <div class="clocks">
       <section>
-        <svg class="analog" viewBox="0 0 200 200" role="img" aria-label="Analoge klok met Brusselse tijd">
-          <circle cx="100" cy="100" r="96" fill="#fdfdfd" stroke="#334155" stroke-width="6" />
-
-          <g stroke="#cbd5e1" stroke-width="2">
-            <line x1="100" y1="8" x2="100" y2=
-"15" transform="rotate(6 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(12 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(18 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(24 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(36 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(42 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(48 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(54 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(66 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(72 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(78 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(84 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(96 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(102 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(108 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(114 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(126 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(132 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(138 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(144 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(156 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(162 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(168 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(174 100 100)"
- />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(186 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(192 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(198 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(204 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(216 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(222 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(228 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(234 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(246 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(252 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(258 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(264 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(276 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(282 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(288 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(294 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(306 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(312 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(318 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(324 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(336 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(342 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="15" transform="rotate(348 100 100)" />
-            <line 
-x1="100" y1="8" x2="100" y2="15" transform="rotate(354 100 100)" />
-          </g>
-
-          <g stroke="#334155" stroke-width="4" stroke-linecap="round">
-            <line x1="100" y1="8" x2="100" y2="18" />
-            <line x1="100" y1="8" x2="100" y2="18" transform="rotate(30 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="18" transform="rotate(60 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="18" transform="rotate(90 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="18" transform="rotate(120 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="18" transform="rotate(150 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="18" transform="rotate(180 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="18" transform="rotate(210 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="18" transform="rotate(240 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="18" transform="rotate(270 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="18" transform="rotate(300 100 100)" />
-            <line x1="100" y1="8" x2="100" y2="18" transform="rotate(330 100 100)" />
-          </g>
-
-          <g font-family="Arial, sans-serif" font-size="17" font-weight="800" fill="#1e293b" text-anchor="middle" dominant-baseline="central">
-            <text x="100" y="24">12</text>
-            <text x="139" y="34">1</text>
-            <text x="166" y="61">2</text>
-            <text x="176" y="100">3</text>
-            <text x="166" y="139">4</text>
-            <text x="139" y="166">5</text>
-            <text x="100" y="176">6</text>
-            <text x="61" y="166">7</text>
-            <text x="34" y="139">8</text>
-            <text x="24" y="100">9</text>
-            <text x="34" y="61">10</text>
-            <text x="61" y="34">11</text>
-          </g>
-
-          <g id="hour-hand" transform="rotate(304.5 100 100)">
-            <line x1="100" y1="100" x2="100" y2="54" stroke="#2563eb" stroke-width="11" stroke-lineca
-p="round" />
-            <text class="hand-label" x="100" y="62" text-anchor="middle" dominant-baseline="central">UUR</text>
-          </g>
-          <g id="minute-hand" transform="rotate(54 100 100)">
-            <line x1="100" y1="100" x2="100" y2="36" stroke="#f97316" stroke-width="8" stroke-linecap="round" />
-            <text class="hand-label" x="100" y="45" text-anchor="middle" dominant-baseline="central">MIN</text>
-          </g>
-          <line id="second-hand" x1="100" y1="106" x2="100" y2="30" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" transform="rotate(0 100 100)" />
-          <circle cx="100" cy="100" r="6" fill="#334155" />
-        </svg>
+        <svg id="live-clock" class="analog" viewBox="0 0 200 200" role="img" aria-label="Analoge klok met Brusselse tijd"></svg>
       </section>
 
       <section class="digital-wrap">
@@ -395,6 +187,19 @@ p="round" />
           <span class="legend legend-minute">oranje = minuten</span>
         </div>
         <div class="date" id="date"></div>
+
+        <div class="timer" id="timer">
+          <div class="timer-title notranslate" translate="no">⏲️ Timer</div>
+          <div class="timer-display" id="timer-display">0:00</div>
+          <div class="timer-presets">
+            <button class="timer-btn" type="button" data-min="1">1 min</button>
+            <button class="timer-btn" type="button" data-min="3">3 min</button>
+            <button class="timer-btn" type="button" data-min="5">5 min</button>
+            <button class="timer-btn" type="button" data-min="10">10 min</button>
+            <button class="timer-btn timer-stop notranslate" translate="no" type="button" id="timer-stop">Stop</button>
+          </div>
+          <div class="timer-note" id="timer-note"></div>
+        </div>
         <noscript><p>JavaScript is hier geblokkeerd — open dit bestand in Chrome, Safari of Edge om de live tijd te zien.</p></noscript>
       </section>
     </div>
@@ -408,69 +213,125 @@ p="round" />
   </main>
 
   <script>
+
     (function () {
       var TIMEZONE = "Europe/Brussels";
 
-      var hourHand = document.getElementById("hour-hand");
-      var minuteHand = document.getElementById("minute-hand");
-      var secondHand = document.getElementById("second-hand");
+      /* ================= Speech ================= */
+      var voices = [];
+      function loadVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+      function pickVoice() {
+        var preferred = voices.filter(function (v) { return /^nl/i.test(v.lang); });
+        return preferred.length ? preferred[0] : null;
+      }
+      function speak(text, opts) {
+        opts = opts || {};
+        if (!window.speechSynthesis) return;
+        speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "nl-NL";
+        u.rate = opts.rate || 0.75;
+        u.pitch = 1.1;
+        var v = pickVoice();
+        if (v) u.voice = v;
+        if (opts.onstart) u.onstart = opts.onstart;
+        if (opts.onend) u.onend = opts.onend;
+        if (opts.onerror) u.onerror = opts.onerror;
+        speechSynthesis.speak(u);
+      }
+
+      /* ================= Clock face builder ================= */
+      function buildClockFace(svg) {
+        svg.textContent = "";
+        var ns = "http://www.w3.org/2000/svg";
+        function el(name, attrs, parent) {
+          var e = document.createElementNS(ns, name);
+          for (var k in attrs) e.setAttribute(k, attrs[k]);
+          (parent || svg).appendChild(e);
+          return e;
+        }
+        el("circle", { cx: 100, cy: 100, r: 96, fill: "#fdfdfd", stroke: "#334155", "stroke-width": 6 });
+        for (var m = 1; m < 60; m++) {
+          if (m % 5 !== 0) {
+            el("line", { x1: 100, y1: 8, x2: 100, y2: 15, stroke: "#cbd5e1", "stroke-width": 2, transform: "rotate(" + (m * 6) + " 100 100)" });
+          }
+        }
+        for (var h = 0; h < 12; h++) {
+          el("line", { x1: 100, y1: 8, x2: 100, y2: 18, stroke: "#334155", "stroke-width": 4, "stroke-linecap": "round", transform: "rotate(" + (h * 30) + " 100 100)" });
+        }
+        var labels = { 12: [100, 24], 1: [139, 34], 2: [166, 61], 3: [176, 100], 4: [166, 139], 5: [139, 166], 6: [100, 176], 7: [61, 166], 8: [34, 139], 9: [24, 100], 10: [34, 61], 11: [61, 34] };
+        for (var n in labels) {
+          var t = el("text", { x: labels[n][0], y: labels[n][1], "font-family": "Arial, sans-serif", "font-size": 17, "font-weight": 800, fill: "#1e293b", "text-anchor": "middle", "dominant-baseline": "central" });
+          t.textContent = n;
+        }
+        var hands = {
+          hour: el("g", {}),
+          minute: el("g", {}),
+          second: el("line", { x1: 100, y1: 106, x2: 100, y2: 30, stroke: "#94a3b8", "stroke-width": 3, "stroke-linecap": "round" })
+        };
+        function hand(group, y2, color, width, label) {
+          var line = document.createElementNS(ns, "line");
+          line.setAttribute("x1", 100); line.setAttribute("y1", 100);
+          line.setAttribute("x2", 100); line.setAttribute("y2", y2);
+          line.setAttribute("stroke", color); line.setAttribute("stroke-width", width);
+          line.setAttribute("stroke-linecap", "round");
+          group.appendChild(line);
+          if (label) {
+            var t = document.createElementNS(ns, "text");
+            t.setAttribute("x", 100);
+            t.setAttribute("y", Number(y2) + 8);
+            t.setAttribute("text-anchor", "middle");
+            t.setAttribute("dominant-baseline", "central");
+            t.setAttribute("class", "hand-label");
+            t.textContent = label;
+            group.appendChild(t);
+          }
+        }
+        hand(hands.hour, 54, "#2563eb", 11, "UUR");
+        hand(hands.minute, 36, "#f97316", 8, "MIN");
+        var center = document.createElementNS(ns, "circle");
+        center.setAttribute("cx", 100); center.setAttribute("cy", 100);
+        center.setAttribute("r", 6); center.setAttribute("fill", "#334155");
+        svg.appendChild(center);
+        return hands;
+      }
+
+      function setHands(hands, h, m, s) {
+        hands.hour.setAttribute("transform", "rotate(" + ((h % 12) * 30 + m * 0.5) + " 100 100)");
+        hands.minute.setAttribute("transform", "rotate(" + (m * 6 + (s || 0) * 0.1) + " 100 100)");
+        if (hands.second) hands.second.setAttribute("transform", "rotate(" + ((s || 0) * 6) + " 100 100)");
+      }
+
+      var weekdayFormatter = new Intl.DateTimeFormat("nl-BE", { timeZone: TIMEZONE, weekday: "short" });
+      var dateFormatter = new Intl.DateTimeFormat("nl-BE", { timeZone: TIMEZONE, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      var timeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: TIMEZONE, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+
+      var DAY_CODES = ["ma", "di", "wo", "do", "vr", "za", "zo"];
+      var DAY_NAMES = { ma: "maandag", di: "dinsdag", wo: "woensdag", do: "donderdag", vr: "vrijdag", za: "zaterdag", zo: "zondag" };
+      var ACTIVITIES = {
+        wo: { emoji: "🤸", name: "Gymnastiek" },
+        vr: { emoji: "🥋", name: "Taekwondo" },
+        za: { emoji: "🏊", name: "Zwemmen" }
+      };
+
+      var liveSvg = document.getElementById("live-clock");
+      var liveHands = buildClockFace(liveSvg);
       var digitalHours = document.getElementById("digital-hours");
-      var digitalMinutes = document.getElementById("d
-igital-minutes");
+      var digitalMinutes = document.getElementById("digital-minutes");
       var dateEl = document.getElementById("date");
       var weekEl = document.getElementById("week");
       var playBtn = document.getElementById("play-btn");
       var playLabel = document.getElementById("play-label");
       var speechNote = document.getElementById("speech-note");
 
-      var voices = [];
-
-      var weekdayFormatter = new Intl.DateTimeFormat("nl-BE", {
-        timeZone: TIMEZONE,
-        weekday: "short",
-      });
-
-      var dateFormatter = new Intl.DateTimeFormat("nl-BE", {
-        timeZone: TIMEZONE,
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      });
-
-      var timeFormatter = new Intl.DateTimeFormat("en-GB", {
-        timeZone: TIMEZONE,
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-      });
-
-      var DAY_CODES = ["ma", "di", "wo", "do", "vr", "za", "zo"];
-      var DAY_NAMES = {
-        ma: "maandag",
-        di: "dinsdag",
-        wo: "woensdag",
-        do: "donderdag",
-        vr: "vrijdag",
-        za: "zaterdag",
-        zo: "zondag",
-      };
-      var ACTIVITIES = {
-        wo: { emoji: "\uD83E\uDD38", name: "Gymnastiek" },
-        vr: { emoji: "\uD83E\uDDBB", name: "Taekwondo" },
-        za: { emoji: "\uD83C\uDFCA", name: "Zwemmen" },
-      };
-
-      function loadVoices() {
-        voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-      }
-
-      function pickVoice() {
-        var preferred = voices.filter(function (v) {
-          return /^nl/i.test(v.lang);
-        });
-        return preferred.length ? preferred[0] : null;
+      function getBrusselsParts(now) {
+        var parts = {};
+        timeFormatter.formatToParts(now).forEach(function (p) { parts[p.type] = p.value; });
+        return {
+          hours: parseInt(parts.hour, 10) % 24,
+          minutes: parseInt(parts.minute, 10),
+          seconds: parseInt(parts.second, 10)
+        };
       }
 
       function buildWeek(todayCode) {
@@ -478,58 +339,34 @@ igital-minutes");
         DAY_CODES.forEach(function (code) {
           var activity = ACTIVITIES[code];
           var pill = document.createElement("div");
-          pill.className = "day-pill" + (activity ? " has-activity" : "") +
-            (code === todayCode ? " today" : "");
-
-          var emoji = doc
-ument.createElement("span");
+          pill.className = "day-pill" + (activity ? " has-activity" : "") + (code === todayCode ? " today" : "");
+          var emoji = document.createElement("span");
           emoji.className = "emoji";
           emoji.textContent = activity ? activity.emoji : "";
-
           var dayName = document.createElement("span");
           dayName.className = "day-name";
           dayName.textContent = DAY_NAMES[code];
-
           pill.appendChild(emoji);
           pill.appendChild(dayName);
-
           if (activity) {
             var activityName = document.createElement("span");
             activityName.className = "activity-name";
             activityName.textContent = activity.name;
             pill.appendChild(activityName);
           }
-
           weekEl.appendChild(pill);
         });
-      }
-
-      function getBrusselsParts(now) {
-        var parts = {};
-        timeFormatter.formatToParts(now).forEach(function (p) {
-          parts[p.type] = p.value;
-        });
-        return {
-          hours: parseInt(parts.hour, 10) % 24,
-          minutes: parseInt(parts.minute, 10),
-          seconds: parseInt(parts.second, 10),
-        };
       }
 
       function updateClock() {
         var now = new Date();
         var t = getBrusselsParts(now);
-
         var displayHour = t.hours % 12 === 0 ? 12 : t.hours % 12;
         digitalHours.textContent = String(displayHour).padStart(2, "0");
         digitalMinutes.textContent = String(t.minutes).padStart(2, "0");
-
         dateEl.textContent = dateFormatter.format(now);
         buildWeek(String(weekdayFormatter.format(now)).replace(".", "").toLowerCase());
-
-        hourHand.setAttribute("transform", "rotate(" + ((t.hours % 12) * 30 + t.minutes * 0.5) + " 100 100)");
-        minuteHand.setAttribute("transform", "rotate(" + (t.minutes * 6 + t.seconds * 0.1) + " 100 100)");
-        secondHand.setAttribute("transform", "rotate(" + (t.seconds * 6) + " 100 100)");
+        setHands(liveHands, t.hours, t.minutes, t.seconds);
       }
 
       function speakTime() {
@@ -537,41 +374,20 @@ ument.createElement("span");
           speechNote.textContent = "Sorry, deze browser kan niet praten — probeer Chrome, Safari of Edge.";
           return;
         }
-       
- var t = getBrusselsParts(new Date());
+        var t = getBrusselsParts(new Date());
         var spokenHour = t.hours % 12 === 0 ? 12 : t.hours % 12;
         var phrase = "Hallo Jo Guhan, het is nu " + spokenHour + " uur";
-        if (t.minutes === 1) {
-          phrase += " en 1 minuut.";
-        } else if (t.minutes > 1) {
-          phrase += " en " + t.minutes + " minuten.";
-        } else {
-          phrase += ".";
-        }
-
-        speechSynthesis.cancel();
-        var utterance = new SpeechSynthesisUtterance(phrase);
-        utterance.lang = "nl-NL";
-        utterance.rate = 0.7;
-        utterance.pitch = 1.1;
-        var voice = pickVoice();
-        if (voice) utterance.voice = voice;
-
-        utterance.onstart = function () {
-          playBtn.disabled = true;
-          playLabel.textContent = "Zeg het\u2026";
-        };
-        utterance.onend = function () {
-          playBtn.disabled = false;
-          playLabel.textContent = "Luister";
-        };
-        utterance.onerror = function () {
-          playBtn.disabled = false;
-          playLabel.textContent = "Luister";
-          speechNote.textContent = "Oeps, praten lukte niet. Tik nog eens op Luister.";
-        };
-
-        speechSynthesis.speak(utterance);
+        if (t.minutes === 1) phrase += " en 1 minuut.";
+        else if (t.minutes > 1) phrase += " en " + t.minutes + " minuten.";
+        else phrase += ".";
+        speak(phrase, {
+          onstart: function () { playBtn.disabled = true; playLabel.textContent = "Zeg het…"; },
+          onend: function () { playBtn.disabled = false; playLabel.textContent = "Luister"; },
+          onerror: function () {
+            playBtn.disabled = false; playLabel.textContent = "Luister";
+            speechNote.textContent = "Oeps, praten lukte niet. Tik nog eens op Luister.";
+          }
+        });
       }
 
       if (window.speechSynthesis) {
@@ -582,6 +398,83 @@ ument.createElement("span");
 
       updateClock();
       setInterval(updateClock, 1000);
+
+
+      /* ================= Timer ================= */
+      var timerDisplay = document.getElementById("timer-display");
+      var timerNote = document.getElementById("timer-note");
+      var timerElapsed = 0;
+      var timerTarget = 0;
+      var timerIv = null;
+
+      function timerFormat(s) {
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return m + ":" + (r < 10 ? "0" : "") + r;
+      }
+
+      function timerRing() {
+        timerDisplay.classList.add("done");
+        timerNote.textContent = "KLAAR! De tijd is om!";
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) {
+            var ctx = new Ctx();
+            var t0 = ctx.currentTime;
+            [0, 0.45, 0.9, 1.35].forEach(function (off) {
+              var o = ctx.createOscillator();
+              var g = ctx.createGain();
+              o.connect(g); g.connect(ctx.destination);
+              o.type = "sine"; o.frequency.value = 880;
+              g.gain.setValueAtTime(0.0001, t0 + off);
+              g.gain.exponentialRampToValueAtTime(0.7, t0 + off + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.4);
+              o.start(t0 + off); o.stop(t0 + off + 0.45);
+            });
+          }
+        } catch (e) {}
+        if (window.speechSynthesis) {
+          try {
+            speechSynthesis.cancel();
+            var u = new SpeechSynthesisUtterance("Jo Guhan, de timer is klaar!");
+            u.lang = "nl-NL"; u.rate = 0.8;
+            var v = pickVoice(); if (v) u.voice = v;
+            speechSynthesis.speak(u);
+          } catch (e) {}
+        }
+      }
+
+      function timerTick() {
+        timerElapsed++;
+        timerDisplay.textContent = timerFormat(timerElapsed);
+        if (timerTarget && timerElapsed >= timerTarget * 60) {
+          if (timerIv) { clearInterval(timerIv); timerIv = null; }
+          timerRing();
+        }
+      }
+
+      function timerStart(min) {
+        timerStop();
+        timerTarget = min;
+        timerElapsed = 0;
+        timerDisplay.classList.remove("done");
+        timerDisplay.textContent = timerFormat(0);
+        timerNote.textContent = "Gestart: " + min + " minu" + (min > 1 ? "ten" : "") + ". De bel rinkelt als de tijd om is!";
+        timerIv = setInterval(timerTick, 1000);
+      }
+
+      function timerStop() {
+        if (timerIv) { clearInterval(timerIv); timerIv = null; }
+        timerTarget = 0; timerElapsed = 0;
+        timerDisplay.classList.remove("done");
+        timerDisplay.textContent = timerFormat(0);
+        timerNote.textContent = "";
+      }
+
+      document.querySelectorAll(".timer-btn[data-min]").forEach(function (b) {
+        b.addEventListener("click", function () { timerStart(parseInt(b.getAttribute("data-min"), 10)); });
+      });
+      document.getElementById("timer-stop").addEventListener("click", timerStop);
     })();
   </script>
 </body>
